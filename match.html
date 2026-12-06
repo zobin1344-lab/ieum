@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>매칭 상담 — 이음</title>
+  <meta name="description" content="관심 분야, 지역, 시간, 목적을 알려 주시면 나에게 맞는 장인과 체험, 전수 과정을 추천해 드립니다.">
+  <link rel="icon" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .bubble-in { animation: bubble .35s ease both; }
+    @keyframes bubble { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .typing span { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: #8A8578; animation: dot 1s infinite ease-in-out; }
+    .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .bubble-in, .typing span { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="site-header" data-active=""></div>
+
+  <main class="mx-auto max-w-3xl px-5 md:px-8 pt-10 md:pt-16">
+    <header class="text-center reveal">
+      <p class="text-sm font-semibold text-juhong">매칭 상담</p>
+      <h1 class="font-display text-3xl md:text-5xl font-black mt-3 leading-tight">나에게 맞는 장인 찾기</h1>
+      <p class="mt-4 text-ink-soft text-lg">질문 4개면 충분해요. 답에 맞춰 장인과 체험, 전수 과정을 추천해 드려요.</p>
+    </header>
+
+    <section class="mt-10 card !bg-[#FBF8F2] overflow-visible" aria-label="상담 대화">
+      <div class="flex items-center justify-between px-5 md:px-7 py-4 border-b border-ink/10">
+        <div class="flex items-center gap-3">
+          <img src="assets/logo-mark.png" alt="" class="logo-mark w-9 h-9 object-contain">
+          <div><p class="font-semibold leading-tight">이음 매칭 상담</p><p class="text-xs text-ink-faint">질문 <span id="q-num">1</span> / 4</p></div>
+        </div>
+        <button id="restart" class="btn btn-ghost btn-sm" type="button">처음부터</button>
+      </div>
+      <div id="chat" class="px-4 md:px-7 py-6 space-y-4 min-h-[420px]" aria-live="polite"></div>
+      <div id="answers" class="px-4 md:px-7 pb-7"></div>
+    </section>
+
+    <section id="results" class="mt-14 hidden" aria-labelledby="results-title"></section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    const QUESTIONS = [
+      { key: 'goal', text: '안녕하세요, 이음입니다. 장인과 어떤 인연을 맺고 싶으세요?', options: [
+        ['buy', '장인의 작품을 사고 싶어요'],
+        ['taste', '공방 체험을 해 보고 싶어요'],
+        ['hobby', '취미로 꾸준히, 깊이 배우고 싶어요'],
+        ['successor', '기술을 이어받는 일을 하고 싶어요'],
+      ]},
+      { key: 'fields', multi: true, text: '어떤 재료에 마음이 가세요? 여러 개 골라도 좋아요.', options: [
+        ...Object.entries(FIELDS).map(([k, v]) => [k, v.label]),
+        ['any', '아직 잘 모르겠어요'],
+      ]},
+      { key: 'region', text: '어느 지역에 사세요?', when: (a) => a.goal !== 'buy', options: [
+        ...Object.entries(REGIONS), ['any', '어디든 찾아갈 수 있어요'],
+      ]},
+      { key: 'time', text: '일주일에 얼마나 시간을 낼 수 있으세요?', when: (a) => a.goal !== 'buy', options: [
+        ['weekend', '주말에 하루 정도'],
+        ['weekly', '주 1~2회 정도'],
+        ['often', '주 3회 이상'],
+        ['fulltime', '생활 전체를 걸 수 있어요 (이사·상주 가능)'],
+      ]},
+      { key: 'budget', text: '생각하시는 예산은 어느 정도인가요?', when: (a) => a.goal === 'buy', options: [
+        ['low', '20만 원 이하'],
+        ['mid', '20만 ~ 100만 원'],
+        ['high', '100만 원 이상도 괜찮아요'],
+      ]},
+    ];
+
+    let answers = {};
+    let qi = 0;
+    const chat = document.getElementById('chat');
+    const answersEl = document.getElementById('answers');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+
+    function botBubble(html) {
+      chat.insertAdjacentHTML('beforeend', `
+        <div class="flex gap-3 items-end bubble-in">
+          <span class="w-8 h-8 rounded-full bg-paper grid place-items-center flex-none"><img src="assets/logo-mark.png" alt="" class="logo-mark w-6 h-6 object-contain"></span>
+          <div class="max-w-[85%] rounded-2xl rounded-bl-md bg-hanji px-4 py-3 shadow-soft leading-relaxed">${html}</div>
+        </div>`);
+    }
+    function userBubble(text) {
+      chat.insertAdjacentHTML('beforeend', `<div class="flex justify-end bubble-in"><div class="max-w-[85%] rounded-2xl rounded-br-md bg-ink text-hanji px-4 py-3 leading-relaxed">${text}</div></div>`);
+    }
+    async function typing() {
+      chat.insertAdjacentHTML('beforeend', '<div id="typing" class="flex gap-3 items-end"><span class="w-8 h-8"></span><div class="typing rounded-2xl bg-hanji px-4 py-3.5 shadow-soft flex gap-1"><span></span><span></span><span></span></div></div>');
+      await wait(550);
+      document.getElementById('typing')?.remove();
+    }
+
+    function activeQuestions() { return QUESTIONS.filter((q) => !q.when || q.when(answers)); }
+
+    async function ask() {
+      const list = activeQuestions();
+      const q = list[qi];
+      if (!q) return finish();
+      document.getElementById('q-num').textContent = qi + 1;
+      await typing();
+      botBubble(q.text);
+      answersEl.innerHTML = `
+        <div class="flex flex-wrap gap-2 justify-end bubble-in" role="group" aria-label="답변 선택">
+          ${q.options.map(([k, label]) => `<button type="button" class="chip !py-2.5 !px-4 !text-[15px]" data-k="${k}" aria-pressed="false">${label}</button>`).join('')}
+        </div>
+        ${q.multi ? '<div class="mt-3 flex justify-end"><button type="button" id="multi-done" class="btn btn-primary btn-sm" disabled>선택 완료</button></div>' : ''}`;
+      answersEl.querySelector('button')?.focus({ preventScroll: true });
+      chat.lastElementChild.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+
+      if (q.multi) {
+        const picked = new Set();
+        const done = document.getElementById('multi-done');
+        answersEl.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => {
+          const k = b.dataset.k;
+          if (k === 'any') { picked.clear(); picked.add('any'); }
+          else { picked.delete('any'); picked.has(k) ? picked.delete(k) : picked.add(k); }
+          answersEl.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(picked.has(x.dataset.k))));
+          done.disabled = picked.size === 0;
+        }));
+        done.addEventListener('click', () => {
+          const labels = q.options.filter(([k]) => picked.has(k)).map(([, l]) => l).join(', ');
+          commit(q, [...picked], labels);
+        });
+      } else {
+        answersEl.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => commit(q, b.dataset.k, b.textContent)));
+      }
+    }
+
+    function commit(q, value, label) {
+      answers[q.key] = value;
+      answersEl.innerHTML = '';
+      userBubble(label);
+      qi++;
+      ask();
+    }
+
+    /* ---------- 추천 로직 ---------- */
+    const WEEKEND = /토|일|주말/;
+    function scoreArtisan(a) {
+      const reasons = [];
+      let s = 0;
+      const f = answers.fields || ['any'];
+      if (f.includes('any')) s += 1;
+      else if (f.includes(a.field)) { s += 4; reasons.push('관심 분야'); }
+      else s -= 3;
+      if (answers.region) {
+        if (answers.region === a.region) { s += 3; reasons.push('같은 지역'); }
+        else if (answers.region === 'any') s += 1;
+        else s -= 1;
+      }
+      if (answers.goal === 'successor') {
+        if (a.apprentice.open) { s += 3; reasons.push('전수생 모집 중'); } else s -= 4;
+        const needsFull = /주 5일|상주/.test(a.apprentice.requirement + a.apprentice.period);
+        const flexible = /주말|주 2회/.test(a.apprentice.period);
+        if (answers.time === 'fulltime' && needsFull) { s += 2; reasons.push('상주 과정'); }
+        if ((answers.time === 'weekend' || answers.time === 'weekly') && flexible) { s += 2; reasons.push('병행 가능한 과정'); }
+        if ((answers.time === 'weekend' || answers.time === 'weekly') && needsFull) s -= 2;
+      }
+      return { s, reasons };
+    }
+    function fitsTime(e) {
+      if (answers.time === 'weekend') return WEEKEND.test(e.schedule);
+      return true;
+    }
+
+    function recommend() {
+      const ranked = ARTISANS.map((a) => ({ a, ...scoreArtisan(a) })).sort((x, y) => y.s - x.s);
+      const byId = Object.fromEntries(ranked.map((r) => [r.a.id, r]));
+      const g = answers.goal;
+
+      if (g === 'buy') {
+        const range = { low: [0, 200000], mid: [200000, 1000000], high: [0, Infinity] }[answers.budget];
+        let works = WORKS.filter((w) => w.price >= range[0] && w.price <= range[1])
+          .sort((x, y) => byId[y.artisanId].s - byId[x.artisanId].s);
+        return { kind: 'works', items: works.slice(0, 3), ranked };
+      }
+      if (g === 'successor') {
+        return { kind: 'apprentice', items: ranked.filter((r) => r.a.apprentice.open && r.s > 0).slice(0, 3), ranked };
+      }
+      const pref = g === 'hobby' ? 'course' : 'oneday';
+      const exps = EXPERIENCES.map((e) => {
+        const r = byId[e.artisanId];
+        let s = r.s + (e.kind === pref ? 3 : 0) + (fitsTime(e) ? 1 : -3);
+        const reasons = [...r.reasons];
+        if (e.kind === pref) reasons.push(pref === 'course' ? '꾸준히 배우는 과정' : '처음도 부담 없는 원데이');
+        if (answers.time === 'weekend' && fitsTime(e)) reasons.push('주말 진행');
+        return { e, s, reasons };
+      }).sort((x, y) => y.s - x.s);
+      return { kind: 'experiences', items: exps.slice(0, 3), ranked };
+    }
+
+    const reasonChips = (rs) => rs.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${rs.map((r) => `<span class="rounded-full bg-juhong-light text-juhong-dark px-2.5 py-1 text-xs font-semibold">${r}</span>`).join('')}</div>` : '';
+
+    async function finish() {
+      document.getElementById('q-num').textContent = activeQuestions().length;
+      await typing();
+      botBubble('답변 고마워요. 이음이 찾은 장인과 과정을 아래에 정리했어요. 마음에 드는 곳이 있으면 바로 신청해 보세요.');
+      answersEl.innerHTML = '<div class="flex justify-end"><a href="#results" class="btn btn-primary btn-sm">추천 결과 보기 ↓</a></div>';
+
+      const rec = recommend();
+      const res = document.getElementById('results');
+      let body = '';
+
+      if (rec.kind === 'works') {
+        body = rec.items.length
+          ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${rec.items.map(workCard).join('')}</div>`
+          : '';
+      } else if (rec.kind === 'experiences') {
+        body = `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${rec.items.map(({ e, reasons }) =>
+          experienceCard(e).replace('<h3', `${reasonChips(reasons).replace('mt-3', 'mb-2 order-first')}<h3`)).join('')}</div>`;
+        if (answers.goal === 'hobby') {
+          const top = rec.ranked.find((r) => r.a.apprentice.open && /주말|주 2회/.test(r.a.apprentice.period));
+          if (top) body += `<p class="mt-6 rounded-2xl bg-jjok-light text-jjok-dark px-5 py-4 text-[15px]">정규 과정을 마친 뒤에는 <a class="font-semibold underline underline-offset-4" href="artisan.html?id=${top.a.id}">${top.a.title} ${top.a.name}</a>의 병행 가능한 전수 과정(${top.a.apprentice.period})에도 지원할 수 있어요.</p>`;
+        }
+      } else {
+        body = rec.items.length ? `<div class="space-y-4">${rec.items.map(({ a, reasons }, i) => `
+          <article class="card flex flex-col sm:flex-row gap-5 p-5 reveal">
+            <img src="${a.image}" alt="${a.title} ${a.name}" class="w-full sm:w-36 aspect-[4/3] sm:aspect-square rounded-2xl object-cover flex-none">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm text-ink-faint">${i === 0 ? '<b class="text-juhong">가장 잘 맞아요</b> · ' : ''}${a.city} · 경력 ${a.years}년</p>
+              <h3 class="font-display text-2xl font-bold mt-1">${a.title} ${a.name}</h3>
+              <p class="text-ink-soft mt-1">${a.apprentice.period} · ${a.apprentice.requirement}</p>
+              ${reasonChips(reasons)}
+            </div>
+            <div class="flex sm:flex-col gap-2 sm:justify-center flex-none">
+              <a href="apprentice.html?artisan=${a.id}&purpose=successor" class="btn btn-jjok btn-sm flex-1">전수 지원하기</a>
+              <a href="artisan.html?id=${a.id}" class="btn btn-ghost btn-sm flex-1">장인 보기</a>
+            </div>
+          </article>`).join('')}</div>` : '';
+      }
+
+      if (!body) {
+        body = `<div class="rounded-3xl bg-white/50 p-10 text-center">
+          <p class="font-display text-2xl font-bold">딱 맞는 곳을 아직 찾지 못했어요</p>
+          <p class="mt-2 text-ink-soft">매니저가 직접 찾아 드릴게요. 아래 버튼으로 남겨 주세요.</p>
+          <a href="apprentice.html?artisan=undecided" class="btn btn-primary mt-6">매니저에게 추천 요청하기</a></div>`;
+      }
+
+      const summary = activeQuestions().map((q) => {
+        const v = answers[q.key];
+        const vals = [].concat(v);
+        return q.options.filter(([k]) => vals.includes(k)).map(([, l]) => l).join(', ');
+      });
+
+      res.innerHTML = `
+        <div class="reveal">
+          <p class="text-sm font-semibold text-juhong">추천 결과</p>
+          <h2 id="results-title" class="font-display text-3xl md:text-4xl font-bold mt-2">${{ works: '이런 작품은 어떠세요', experiences: '이 공방부터 시작해 보세요', apprentice: '전수생을 기다리는 장인' }[rec.kind]}</h2>
+          <ul class="mt-4 flex flex-wrap gap-2 text-sm">${summary.map((s) => `<li class="rounded-full bg-paper px-3 py-1.5">${s}</li>`).join('')}</ul>
+        </div>
+        <div class="mt-8">${body}</div>
+        <p class="mt-10 text-center text-ink-soft">원하는 결과가 아닌가요? <button type="button" class="link-arrow text-ink ml-1" onclick="restart()">답 바꿔서 다시 찾기 <span>↺</span></button></p>`;
+      res.classList.remove('hidden');
+      initReveal();
+      await wait(300);
+      res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    function restart() {
+      answers = {}; qi = 0;
+      chat.innerHTML = ''; answersEl.innerHTML = '';
+      document.getElementById('results').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      ask();
+    }
+    document.getElementById('restart').addEventListener('click', restart);
+
+    ask();
+  </script>
+</body>
+</html>

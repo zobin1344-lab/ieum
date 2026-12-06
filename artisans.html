@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>장인 — 이음</title>
+  <meta name="description" content="나전칠기, 한지, 방짜유기, 매듭, 옹기, 소목 — 이음과 함께하는 무형유산 장인들을 만나 보세요.">
+  <link rel="icon" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div id="site-header" data-active="artisans"></div>
+
+  <main class="mx-auto max-w-site px-5 md:px-8">
+    <section class="pt-12 md:pt-20 pb-10 reveal">
+      <p class="text-sm font-semibold text-juhong">이음의 장인</p>
+      <h1 class="font-display text-4xl md:text-6xl font-black mt-3 leading-tight">한 가지 기술에<br>평생을 바친 사람들</h1>
+      <p class="mt-5 max-w-xl text-lg text-ink-soft leading-relaxed">장인의 이야기를 읽고, 작품을 주문하고, 공방을 찾아가 보세요.</p>
+    </section>
+
+    <section aria-label="필터" class="sticky top-16 md:top-[72px] z-30 -mx-5 md:-mx-8 px-5 md:px-8 py-4 bg-hanji/90 backdrop-blur border-b border-ink/10">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-6">
+        <div class="flex gap-2 overflow-x-auto pb-1 -mb-1" id="field-filter" role="group" aria-label="분야"></div>
+        <div class="hidden lg:block w-px h-6 bg-ink/15"></div>
+        <div class="flex gap-2 overflow-x-auto pb-1 -mb-1" id="region-filter" role="group" aria-label="지역"></div>
+        <label class="lg:ml-auto inline-flex items-center gap-2 text-sm font-medium cursor-pointer whitespace-nowrap">
+          <input type="checkbox" id="open-only" class="w-4 h-4 accent-[#2C4A6B]"> 전수생 모집 중인 장인만
+        </label>
+      </div>
+    </section>
+
+    <p id="result-count" class="mt-8 text-sm text-ink-faint" aria-live="polite"></p>
+    <section id="artisan-grid" class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+    <div id="empty" class="hidden mt-6 rounded-3xl bg-white/50 p-12 text-center">
+      <p class="font-display text-2xl font-bold">조건에 맞는 장인이 아직 없어요</p>
+      <p class="mt-2 text-ink-soft">필터를 바꾸거나, 매칭 상담으로 가까운 대안을 추천받아 보세요.</p>
+      <a href="match.html" class="btn btn-primary mt-6">매칭 상담 받기</a>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    const state = { field: 'all', region: 'all', openOnly: false };
+    const chips = (opts, key) => [['all', '전체'], ...Object.entries(opts).map(([k, v]) => [k, typeof v === 'string' ? v : v.short])]
+      .map(([k, label]) => `<button type="button" class="chip whitespace-nowrap" data-key="${key}" data-val="${k}" aria-pressed="${state[key] === k}">${label}</button>`).join('');
+
+    function renderFilters() {
+      document.getElementById('field-filter').innerHTML = chips(FIELDS, 'field');
+      document.getElementById('region-filter').innerHTML = chips(REGIONS, 'region');
+    }
+    function render() {
+      const list = ARTISANS.filter((a) =>
+        (state.field === 'all' || a.field === state.field) &&
+        (state.region === 'all' || a.region === state.region) &&
+        (!state.openOnly || a.apprentice.open));
+      document.getElementById('artisan-grid').innerHTML = list.map(artisanCard).join('');
+      document.getElementById('result-count').textContent = `장인 ${list.length}명`;
+      document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+      initReveal();
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (FIELDS[params.get('field')]) state.field = params.get('field');
+
+    document.addEventListener('click', (e) => {
+      const c = e.target.closest('.chip[data-key]');
+      if (!c) return;
+      state[c.dataset.key] = c.dataset.val;
+      renderFilters(); render();
+    });
+    document.getElementById('open-only').addEventListener('change', (e) => { state.openOnly = e.target.checked; render(); });
+
+    renderFilters(); render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>전수 신청 — 이음</title>
+  <meta name="description" content="무형유산 장인의 기술을 이어받을 전수생을 찾습니다. 이음에서 장인과 매칭해 드립니다.">
+  <link rel="icon" href="assets/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw-config.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div id="site-header" data-active="apprentice"></div>
+
+  <main class="mx-auto max-w-site px-5 md:px-8 pt-12 md:pt-20 grid lg:grid-cols-[1fr_1.35fr] gap-12 lg:gap-16 items-start">
+    <!-- 소개 -->
+    <aside class="reveal lg:sticky lg:top-28">
+      <p class="text-sm font-semibold text-jjok">전수 신청 · 후계자 매칭</p>
+      <h1 class="font-display text-4xl md:text-5xl font-black mt-3 leading-tight">기술을 잇는 사람이<br>되어 주세요</h1>
+      <p class="mt-5 text-lg text-ink-soft leading-relaxed">전수 과정은 장인 곁에서 일하며 기술을 몸으로 익히는 시간입니다. 지원서를 보내 주시면 이음이 장인과의 만남을 주선해 드립니다.</p>
+
+      <ol class="mt-10 space-y-0 border-l-2 border-jjok/20 ml-2">
+        <li class="relative pl-7 pb-6"><span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-jjok ring-4 ring-hanji"></span><p class="font-semibold">지원서 제출</p><p class="text-sm text-ink-soft mt-0.5">지금 이 페이지에서 5분이면 끝나요</p></li>
+        <li class="relative pl-7 pb-6"><span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-jjok/40 ring-4 ring-hanji"></span><p class="font-semibold">매니저 전화 인터뷰</p><p class="text-sm text-ink-soft mt-0.5">3일 안에 연락드려 목표와 상황을 여쭤봐요</p></li>
+        <li class="relative pl-7 pb-6"><span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-jjok/40 ring-4 ring-hanji"></span><p class="font-semibold">공방 방문 · 장인 면담</p><p class="text-sm text-ink-soft mt-0.5">장인님과 직접 만나 서로를 알아가요</p></li>
+        <li class="relative pl-7 pb-6"><span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-jjok/40 ring-4 ring-hanji"></span><p class="font-semibold">1개월 수습</p><p class="text-sm text-ink-soft mt-0.5">함께 일해 보고 서로 맞는지 확인해요</p></li>
+        <li class="relative pl-7"><span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-jjok/40 ring-4 ring-hanji"></span><p class="font-semibold">전수 시작</p><p class="text-sm text-ink-soft mt-0.5">생활 지원금 연계도 함께 도와드려요</p></li>
+      </ol>
+    </aside>
+
+    <!-- 설문형 지원서 -->
+    <section class="reveal card !bg-[#FBF8F2] p-6 md:p-10" aria-labelledby="form-title">
+      <div id="form-wrap">
+        <div class="flex items-center justify-between text-sm">
+          <h2 id="form-title" class="font-semibold">전수 지원서</h2>
+          <p class="text-ink-faint"><span id="step-num">1</span> / 4</p>
+        </div>
+        <div class="mt-3 h-1.5 rounded-full bg-paper overflow-hidden"><div id="progress" class="progress-fill h-full bg-jjok rounded-full" style="transform:scaleX(.25)"></div></div>
+
+        <form id="apprentice-form" class="mt-8" novalidate>
+          <!-- Step 1 -->
+          <fieldset class="form-step space-y-4" data-step="1">
+            <legend class="font-display text-2xl md:text-3xl font-bold mb-2">어떤 장인에게 배우고 싶으세요?</legend>
+            <p class="text-ink-soft text-[15px] -mt-1 mb-4">아직 정하지 못했다면 마지막 항목을 골라 주세요. 매니저가 함께 찾아 드려요.</p>
+            <div id="artisan-options" class="grid gap-3"></div>
+          </fieldset>
+
+          <!-- Step 2 -->
+          <fieldset class="form-step space-y-5 hidden" data-step="2">
+            <legend class="font-display text-2xl md:text-3xl font-bold mb-2">지원자님을 소개해 주세요</legend>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="field-label" for="f-name">이름<span class="req">*</span></label><input id="f-name" name="name" class="input" required autocomplete="name"></div>
+              <div><label class="field-label" for="f-birth">출생 연도<span class="req">*</span></label><input id="f-birth" name="birth_year" type="number" min="1940" max="2010" placeholder="예: 1996" class="input" required></div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="field-label" for="f-phone">연락처<span class="req">*</span></label><input id="f-phone" name="phone" type="tel" placeholder="010-0000-0000" pattern="[0-9\-\s]{9,14}" class="input" required autocomplete="tel"></div>
+              <div><label class="field-label" for="f-email">이메일<span class="req">*</span></label><input id="f-email" name="email" type="email" class="input" required autocomplete="email"></div>
+            </div>
+            <div>
+              <label class="field-label" for="f-region">사는 지역<span class="req">*</span></label>
+              <select id="f-region" name="region" class="input" required>
+                <option value="">선택해 주세요</option>
+                <option>수도권</option><option>강원·충청</option><option>호남</option><option>영남</option><option>제주</option><option>해외</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- Step 3 -->
+          <fieldset class="form-step space-y-6 hidden" data-step="3">
+            <legend class="font-display text-2xl md:text-3xl font-bold mb-2">어떻게 배우고 싶으세요?</legend>
+            <div>
+              <p class="field-label">배우려는 목적<span class="req">*</span></p>
+              <div class="grid gap-3">
+                <label class="option-card"><input type="radio" name="purpose" value="successor" required><span><b>전업 후계자</b><br><span class="text-sm text-ink-soft">이 기술을 업으로 삼아 공방을 잇고 싶어요</span></span></label>
+                <label class="option-card"><input type="radio" name="purpose" value="parallel"><span><b>겸업 · 장기 수련</b><br><span class="text-sm text-ink-soft">다른 일과 병행하며 오래 깊이 배우고 싶어요</span></span></label>
+              </div>
+            </div>
+            <div>
+              <p class="field-label">일주일에 낼 수 있는 시간<span class="req">*</span></p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <label class="option-card"><input type="radio" name="time" value="fulltime" required><span>주 5일 (상주 가능)</span></label>
+                <label class="option-card"><input type="radio" name="time" value="3days"><span>주 3~4일</span></label>
+                <label class="option-card"><input type="radio" name="time" value="1-2days"><span>주 1~2일</span></label>
+                <label class="option-card"><input type="radio" name="time" value="weekend"><span>주말만</span></label>
+              </div>
+            </div>
+            <div>
+              <p class="field-label">장인 공방이 있는 지역으로 이사할 수 있나요?<span class="req">*</span></p>
+              <div class="grid sm:grid-cols-3 gap-3">
+                <label class="option-card"><input type="radio" name="relocate" value="yes" required><span>가능해요</span></label>
+                <label class="option-card"><input type="radio" name="relocate" value="maybe"><span>상황에 따라</span></label>
+                <label class="option-card"><input type="radio" name="relocate" value="no"><span>어려워요</span></label>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="f-exp">관련 경험</label>
+              <textarea id="f-exp" name="experience" class="input" placeholder="공예·미술·목공 경험, 체험 클래스 수강 이력 등 (없어도 괜찮아요)"></textarea>
+            </div>
+          </fieldset>
+
+          <!-- Step 4 -->
+          <fieldset class="form-step space-y-5 hidden" data-step="4">
+            <legend class="font-display text-2xl md:text-3xl font-bold mb-2">마지막으로, 마음을 들려주세요</legend>
+            <div>
+              <label class="field-label" for="f-motive">이 기술을 이어받고 싶은 이유<span class="req">*</span></label>
+              <textarea id="f-motive" name="motivation" class="input min-h-[10rem]" minlength="20" required placeholder="장인님이 직접 읽으시는 글이에요. 솔직하게 적어 주세요. (20자 이상)"></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="f-q">장인님께 궁금한 점</label>
+              <textarea id="f-q" name="questions" class="input" placeholder="생활 지원, 숙소, 수련 기간 등"></textarea>
+            </div>
+            <label class="flex items-start gap-2.5 text-sm text-ink-soft cursor-pointer">
+              <input type="checkbox" name="agree" class="mt-0.5 accent-[#2C4A6B]" required>
+              <span>개인정보 수집·이용(이름, 출생 연도, 연락처, 이메일, 지역 — 전수 매칭 목적, 매칭 종료 후 1년 보관)에 동의합니다. <span class="text-juhong">*</span></span>
+            </label>
+          </fieldset>
+
+          <p id="step-error" class="hidden mt-5 text-sm text-juhong font-medium" role="alert">필수 항목을 확인해 주세요.</p>
+
+          <div class="mt-10 flex items-center justify-between gap-3">
+            <button type="button" id="prev" class="btn btn-ghost" disabled>이전</button>
+            <button type="button" id="next" class="btn btn-jjok !px-8">다음</button>
+            <button type="submit" id="submit" class="btn btn-primary !px-8 hidden">지원서 보내기</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/site.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const pre = params.get('artisan');
+
+    document.getElementById('artisan-options').innerHTML = ARTISANS.map((a) => `
+      <label class="option-card items-center">
+        <input type="radio" name="artisan_id" value="${a.id}" required ${pre === a.id ? 'checked' : ''}>
+        <img src="${a.image}" alt="" class="w-12 h-12 rounded-xl object-cover flex-none">
+        <span class="flex-1 min-w-0"><b>${a.title} ${a.name}</b><br><span class="text-sm text-ink-soft">${a.city} · ${a.apprentice.period}</span></span>
+        ${a.apprentice.open ? `<span class="text-xs font-semibold text-jjok bg-jjok-light rounded-full px-2.5 py-1 flex-none">${a.apprentice.slots}명 모집</span>` : '<span class="text-xs font-semibold text-ink-faint bg-paper rounded-full px-2.5 py-1 flex-none">관심 등록</span>'}
+      </label>`).join('') + `
+      <label class="option-card items-center">
+        <input type="radio" name="artisan_id" value="undecided" ${pre === 'undecided' ? 'checked' : ''}>
+        <span class="w-12 h-12 rounded-xl bg-paper grid place-items-center font-display font-bold flex-none">?</span>
+        <span><b>아직 정하지 못했어요</b><br><span class="text-sm text-ink-soft">매니저가 상담 후 맞는 장인을 추천해 드려요</span></span>
+      </label>`;
+
+    if (params.get('purpose')) {
+      const r = document.querySelector(`input[name=purpose][value="${params.get('purpose')}"]`); if (r) r.checked = true;
+    }
+
+    const form = document.getElementById('apprentice-form');
+    const steps = [...form.querySelectorAll('.form-step')];
+    let cur = 0;
+
+    function show(i) {
+      steps.forEach((s, k) => s.classList.toggle('hidden', k !== i));
+      cur = i;
+      document.getElementById('step-num').textContent = i + 1;
+      document.getElementById('progress').style.transform = `scaleX(${(i + 1) / steps.length})`;
+      document.getElementById('prev').disabled = i === 0;
+      document.getElementById('next').classList.toggle('hidden', i === steps.length - 1);
+      document.getElementById('submit').classList.toggle('hidden', i !== steps.length - 1);
+      document.getElementById('step-error').classList.add('hidden');
+    }
+    function stepValid() {
+      const step = steps[cur];
+      let ok = true;
+      // 라디오 그룹
+      const groups = new Set([...step.querySelectorAll('input[type=radio][required]')].map((r) => r.name));
+      groups.forEach((g) => { if (!step.querySelector(`input[name="${g}"]:checked`)) ok = false; });
+      // 그 외 필드
+      step.querySelectorAll('input:not([type=radio])[required], select[required], textarea[required]').forEach((f) => {
+        const v = f.type === 'checkbox' ? f.checked : f.checkValidity();
+        f.setAttribute('aria-invalid', String(!v));
+        if (!v) ok = false;
+      });
+      document.getElementById('step-error').classList.toggle('hidden', ok);
+      if (!ok) step.querySelector('[aria-invalid=true], input[type=radio]')?.focus();
+      return ok;
+    }
+
+    document.getElementById('next').addEventListener('click', () => {
+      if (!stepValid()) return;
+      show(cur + 1);
+      document.getElementById('form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('prev').addEventListener('click', () => show(cur - 1));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!stepValid()) return;
+      const btn = document.getElementById('submit');
+      btn.disabled = true; btn.textContent = '보내는 중…';
+      const data = formToObject(form);
+      delete data.agree;
+      const res = await submitApplication('apprentice_applications', data);
+      if (res.ok) {
+        const a = getArtisan(data.artisan_id);
+        document.getElementById('form-wrap').innerHTML = successBlock(
+          '지원서가 도착했어요',
+          `${a ? `${a.name} 장인님께 지원서를 전해 드릴게요.<br>` : ''}이음 매니저가 3일 안에 전화로 연락드립니다.`
+        ).replace('data-done', 'data-done onclick="location.href=\'index.html\'"');
+      } else {
+        btn.disabled = false; btn.textContent = '다시 시도하기';
+      }
+    });
+
+    show(0);
+  </script>
+</body>
+</html>
