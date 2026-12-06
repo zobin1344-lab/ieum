@@ -3,3 +3,6 @@
 .env.*
 node_modules/
 .vercel/
+
+# 디자인 참고 자료 (배포 제외)
+rulebase.co_.png

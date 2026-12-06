@@ -9,33 +9,43 @@ const NAV = [
   { key: 'apprentice', label: '전수 신청', href: 'apprentice.html' },
 ];
 
+/* 사진이 있으면 사진, 없으면 분야별 질감 */
+function visual(field, opts = {}) {
+  const f = FIELDS[field];
+  const cls = opts.className || '';
+  if (opts.photo) return `<img src="${opts.photo}" alt="${opts.alt || ''}" class="${cls} object-cover" loading="lazy">`;
+  return `<div class="texture tx-${field} ${cls}" style="--tone:${f.tone}" role="img" aria-label="${opts.alt || f.label}">${opts.label === false ? '' : `<span class="tx-label">${opts.label || f.en}</span>`}</div>`;
+}
+
 function renderHeader() {
   const el = document.getElementById('site-header');
   if (!el) return;
   const active = el.dataset.active;
+  const dark = el.dataset.theme === 'dark';
+  const base = dark ? 'text-white/60 hover:text-white' : 'text-ink-muted hover:text-ink';
+  const on = dark ? 'text-white' : 'text-ink';
   const links = NAV.map((n) => `
-    <a href="${n.href}" class="relative py-2 text-[15px] font-medium ${active === n.key ? 'text-ink' : 'text-ink-soft hover:text-ink'} focus-visible:outline-2 focus-visible:outline-juhong rounded">
-      ${n.label}${active === n.key ? '<span class="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-juhong rounded"></span>' : ''}
+    <a href="${n.href}" class="relative py-2 text-[15px] font-medium ${active === n.key ? on : base} focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong rounded-sm" ${active === n.key ? 'aria-current="page"' : ''}>
+      ${n.label}${active === n.key ? '<span class="absolute -bottom-[3px] left-0 right-0 h-px bg-juhong"></span>' : ''}
     </a>`).join('');
 
   el.outerHTML = `
-  <header class="sticky top-0 z-50 bg-hanji/85 backdrop-blur-md border-b border-ink/10">
-    <div class="mx-auto max-w-site px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-juhong" aria-label="이음 홈">
-        <img src="assets/logo-mark.png" alt="" class="logo-mark h-10 w-auto md:h-11">
-        <span class="font-display text-2xl font-bold tracking-tight">이음</span>
-        <span class="hidden sm:inline font-display text-sm text-ink-faint pt-1">二音</span>
+  <header class="${dark ? 'bg-night text-white' : 'sticky top-0 z-50 bg-sand/90 backdrop-blur-md border-b border-line'}">
+    <div class="mx-auto max-w-site px-5 md:px-8 h-[72px] md:h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-juhong" aria-label="이음 홈">
+        <span class="brand-logo ${dark ? 'on-dark' : ''} !w-10" aria-hidden="true"></span>
+        <span class="text-[1.65rem] font-semibold tracking-[-0.04em]">이음</span>
       </a>
-      <nav class="hidden md:flex items-center gap-8" aria-label="주 메뉴">${links}</nav>
+      <nav class="hidden md:flex items-center gap-9" aria-label="주 메뉴">${links}</nav>
       <div class="flex items-center gap-2">
         <a href="match.html" class="btn btn-primary btn-sm hidden sm:inline-flex">나에게 맞는 장인 찾기</a>
-        <button id="menu-toggle" class="md:hidden btn btn-ghost btn-sm !px-3" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button id="menu-toggle" class="md:hidden p-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong active:scale-95" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg>
         </button>
       </div>
     </div>
-    <div id="mobile-menu" class="md:hidden hidden border-t border-ink/10 bg-hanji">
-      <nav class="px-5 py-4 flex flex-col gap-1" aria-label="모바일 메뉴">
+    <div id="mobile-menu" class="md:hidden hidden border-t ${dark ? 'border-white/10 bg-night' : 'border-line bg-sand'}">
+      <nav class="px-5 py-4 flex flex-col" aria-label="모바일 메뉴">
         ${NAV.map((n) => `<a href="${n.href}" class="py-3 text-lg font-medium ${active === n.key ? 'text-juhong' : ''}">${n.label}</a>`).join('')}
         <a href="match.html" class="btn btn-primary mt-3">나에게 맞는 장인 찾기</a>
       </nav>
@@ -54,32 +64,32 @@ function renderFooter() {
   const el = document.getElementById('site-footer');
   if (!el) return;
   el.outerHTML = `
-  <footer class="mt-24 bg-ink text-hanji/80">
-    <div class="mx-auto max-w-site px-5 md:px-8 py-14 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+  <footer class="bg-night text-white/60">
+    <div class="mx-auto max-w-site px-5 md:px-8 pt-16 pb-12 grid gap-12 md:grid-cols-[1.6fr_1fr_1fr]">
       <div>
-        <div class="flex items-center gap-3">
-          <span class="font-display text-3xl font-bold text-hanji">이음</span>
-          <span class="font-display text-hanji/50">二音</span>
+        <div class="flex items-center gap-2.5 text-white">
+          <span class="brand-logo on-dark !w-10" aria-hidden="true"></span>
+          <span class="text-[1.65rem] font-semibold tracking-[-0.04em]">이음</span>
         </div>
-        <p class="mt-4 max-w-sm leading-relaxed text-[15px]">장인의 손에서 다음 세대의 손으로.<br>사라져 가는 무형유산을 사고, 체험하고, 배우는 곳.</p>
+        <p class="mt-5 max-w-sm leading-relaxed">장인의 손에서 다음 세대의 손으로.<br>사라져 가는 무형유산을 사고, 체험하고, 배우는 곳.</p>
       </div>
       <div>
-        <p class="font-semibold text-hanji mb-3">둘러보기</p>
-        <ul class="space-y-2 text-[15px]">
-          ${NAV.map((n) => `<li><a class="hover:text-hanji focus-visible:outline-2 focus-visible:outline-juhong rounded" href="${n.href}">${n.label}</a></li>`).join('')}
-          <li><a class="hover:text-hanji focus-visible:outline-2 focus-visible:outline-juhong rounded" href="match.html">매칭 상담</a></li>
+        <p class="label !text-white/40 mb-4">둘러보기</p>
+        <ul class="space-y-2.5">
+          ${NAV.map((n) => `<li><a class="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong rounded-sm" href="${n.href}">${n.label}</a></li>`).join('')}
+          <li><a class="hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong rounded-sm" href="match.html">매칭 상담</a></li>
         </ul>
       </div>
       <div>
-        <p class="font-semibold text-hanji mb-3">문의</p>
-        <ul class="space-y-2 text-[15px]">
+        <p class="label !text-white/40 mb-4">문의</p>
+        <ul class="space-y-2.5">
           <li>hello@ieum.example</li>
-          <li>평일 10:00 – 18:00</li>
+          <li class="tnum">평일 10:00 – 18:00</li>
         </ul>
       </div>
     </div>
-    <div class="border-t border-hanji/10">
-      <div class="mx-auto max-w-site px-5 md:px-8 py-5 text-xs text-hanji/50 flex flex-col sm:flex-row gap-2 justify-between">
+    <div class="border-t border-white/10">
+      <div class="mx-auto max-w-site px-5 md:px-8 py-6 text-sm text-white/40 flex flex-col sm:flex-row gap-2 justify-between">
         <span>© 2026 이음. 무형유산 장인 연결 플랫폼.</span>
         <span>현재 소개된 장인·작품 정보는 예시입니다.</span>
       </div>
@@ -91,15 +101,14 @@ function renderFooter() {
 function artisanCard(a) {
   return `
   <a href="artisan.html?id=${a.id}" class="card group block reveal">
-    <div class="relative aspect-[4/5] overflow-hidden bg-paper">
-      <img src="${a.image}" alt="${a.title} ${a.name}" class="card-img w-full h-full object-cover" loading="lazy">
-      <span class="absolute top-4 left-4 rounded-full bg-hanji/90 px-3 py-1 text-xs font-semibold">${a.craft}</span>
-      ${a.apprentice.open ? `<span class="absolute top-4 right-4 rounded-full bg-juhong px-3 py-1 text-xs font-semibold text-white">전수생 모집 ${a.apprentice.slots}명</span>` : ''}
+    <div class="relative aspect-[4/5] overflow-hidden">
+      ${visual(a.field, { photo: a.photo, alt: `${a.title} ${a.name}`, className: 'card-img w-full h-full', label: `${FIELDS[a.field].en} · ${a.city.split(' ')[1] || a.city}` })}
+      ${a.apprentice.open ? `<span class="absolute top-4 left-4 rounded-full bg-night/85 text-white px-3 py-1.5 text-xs font-medium backdrop-blur"><span class="inline-block w-1.5 h-1.5 rounded-full bg-juhong mr-1.5 align-middle"></span>전수생 ${a.apprentice.slots}명 모집</span>` : ''}
     </div>
-    <div class="p-5 md:p-6">
-      <p class="text-sm text-ink-faint">${a.city} · 경력 ${a.years}년</p>
-      <h3 class="font-display text-2xl font-bold mt-1">${a.name} <span class="text-base font-semibold text-ink-soft">${a.title}</span></h3>
-      <p class="mt-3 text-[15px] leading-relaxed text-ink-soft">${a.tagline}</p>
+    <div class="p-6">
+      <p class="label">${a.craft} · ${a.city}</p>
+      <h3 class="text-2xl font-medium tracking-[-0.03em] mt-2">${a.name} <span class="text-base text-ink-muted">${a.title}</span></h3>
+      <p class="mt-2.5 text-ink-muted leading-relaxed">${a.tagline}</p>
     </div>
   </a>`;
 }
@@ -108,21 +117,21 @@ function experienceCard(e) {
   const a = getArtisan(e.artisanId);
   return `
   <article class="card flex flex-col reveal">
-    <div class="relative aspect-[4/3] overflow-hidden bg-paper">
-      <img src="${e.image}" alt="${e.title}" class="w-full h-full object-cover" loading="lazy">
-      <span class="absolute top-4 left-4 rounded-full ${e.kind === 'course' ? 'bg-jjok text-white' : 'bg-hanji/90'} px-3 py-1 text-xs font-semibold">${e.kind === 'course' ? '정규 과정' : '원데이'}</span>
+    <div class="relative aspect-[16/10] overflow-hidden">
+      ${visual(a.field, { photo: e.photo, alt: e.title, className: 'w-full h-full', label: e.kind === 'course' ? 'Course' : 'One-day' })}
+      <span class="absolute top-4 left-4 rounded-full ${e.kind === 'course' ? 'bg-night text-white' : 'bg-white text-ink'} px-3 py-1.5 text-xs font-medium">${e.kind === 'course' ? '정규 과정' : '원데이'}</span>
     </div>
-    <div class="p-5 md:p-6 flex flex-col flex-1">
-      <a href="artisan.html?id=${a.id}" class="text-sm text-ink-faint hover:text-juhong rounded focus-visible:outline-2 focus-visible:outline-juhong">${a.title} ${a.name} · ${a.city}</a>
-      <h3 class="font-display text-xl font-bold mt-1">${e.title}</h3>
-      <dl class="mt-4 grid grid-cols-2 gap-y-2 text-sm">
-        <dt class="text-ink-faint">소요 시간</dt><dd>${e.duration}</dd>
-        <dt class="text-ink-faint">일정</dt><dd>${e.schedule}</dd>
-        <dt class="text-ink-faint">정원</dt><dd>최대 ${e.capacity}명 · ${e.level}</dd>
+    <div class="p-6 flex flex-col flex-1">
+      <a href="artisan.html?id=${a.id}" class="label hover:!text-juhong self-start rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong">${a.title} ${a.name} · ${a.city}</a>
+      <h3 class="text-xl font-medium tracking-[-0.02em] mt-2">${e.title}</h3>
+      <dl class="mt-5 mb-6 space-y-2 text-[15px]">
+        <div class="flex gap-4"><dt class="w-16 flex-none text-ink-faint">시간</dt><dd>${e.duration}</dd></div>
+        <div class="flex gap-4"><dt class="w-16 flex-none text-ink-faint">일정</dt><dd>${e.schedule}</dd></div>
+        <div class="flex gap-4"><dt class="w-16 flex-none text-ink-faint">정원</dt><dd>최대 ${e.capacity}명 · ${e.level}</dd></div>
       </dl>
-      <div class="mt-auto pt-5 flex items-center justify-between gap-3">
-        <p class="font-display text-xl font-bold">${won(e.price)}</p>
-        <button class="btn btn-ink btn-sm" data-apply="experience" data-item="${e.id}">체험 신청</button>
+      <div class="mt-auto pt-5 flex items-center justify-between gap-3 dash-top">
+        <p class="text-xl font-medium tnum">${won(e.price)}</p>
+        <button class="btn btn-dark btn-sm" data-apply="experience" data-item="${e.id}">체험 신청</button>
       </div>
     </div>
   </article>`;
@@ -132,17 +141,17 @@ function workCard(w) {
   const a = getArtisan(w.artisanId);
   return `
   <article class="card flex flex-col reveal">
-    <div class="relative aspect-square overflow-hidden bg-paper">
-      <img src="${w.image}" alt="${w.title}" class="w-full h-full object-cover" loading="lazy">
-      ${w.madeToOrder ? '<span class="absolute top-4 left-4 rounded-full bg-hanji/90 px-3 py-1 text-xs font-semibold">주문 제작</span>' : ''}
+    <div class="relative aspect-square overflow-hidden">
+      ${visual(a.field, { photo: w.photo, alt: w.title, className: 'w-full h-full', label: w.madeToOrder ? 'Made to order' : 'In stock' })}
+      <span class="absolute top-4 left-4 rounded-full bg-white px-3 py-1.5 text-xs font-medium">${w.madeToOrder ? '주문 제작' : '바로 발송'}</span>
     </div>
-    <div class="p-5 md:p-6 flex flex-col flex-1">
-      <a href="artisan.html?id=${a.id}" class="text-sm text-ink-faint hover:text-juhong rounded focus-visible:outline-2 focus-visible:outline-juhong">${a.title} ${a.name}</a>
-      <h3 class="font-display text-xl font-bold mt-1">${w.title}</h3>
-      <p class="mt-2 text-sm text-ink-soft">${w.leadTime}</p>
-      <div class="mt-auto pt-5 flex items-center justify-between gap-3">
-        <p class="font-display text-xl font-bold">${won(w.price)}</p>
-        <button class="btn btn-ink btn-sm" data-apply="order" data-item="${w.id}">주문 신청</button>
+    <div class="p-6 flex flex-col flex-1">
+      <a href="artisan.html?id=${a.id}" class="label hover:!text-juhong self-start rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-juhong">${a.title} ${a.name}</a>
+      <h3 class="text-xl font-medium tracking-[-0.02em] mt-2">${w.title}</h3>
+      <p class="mt-2 mb-6 text-[15px] text-ink-muted">${w.leadTime}</p>
+      <div class="mt-auto pt-5 flex items-center justify-between gap-3 dash-top">
+        <p class="text-xl font-medium tnum">${won(w.price)}</p>
+        <button class="btn btn-dark btn-sm" data-apply="order" data-item="${w.id}">주문 신청</button>
       </div>
     </div>
   </article>`;
@@ -189,15 +198,15 @@ function openApplyModal(type, itemId) {
   const wrap = document.createElement('div');
   wrap.className = 'modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-6';
   wrap.innerHTML = `
-    <div class="modal-panel w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-hanji rounded-t-3xl sm:rounded-3xl shadow-lift" role="dialog" aria-modal="true" aria-labelledby="apply-title">
-      <div class="sticky top-0 bg-hanji/95 backdrop-blur px-6 pt-6 pb-4 border-b border-ink/10 flex items-start justify-between gap-4">
+    <div class="modal-panel w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-sand rounded-t-lg sm:rounded-md" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+      <div class="sticky top-0 bg-sand/95 backdrop-blur px-6 pt-6 pb-5 border-b border-line flex items-start justify-between gap-4 z-10">
         <div>
-          <p class="text-sm text-juhong font-semibold">${isExp ? '체험 신청' : '주문 신청'}</p>
-          <h2 id="apply-title" class="font-display text-2xl font-bold mt-1">${item.title}</h2>
-          <p class="text-sm text-ink-soft mt-1">${a.title} ${a.name} · ${won(item.price)}${isExp ? ' / 1인' : ''}</p>
+          <p class="label !text-juhong">${isExp ? '체험 신청' : '주문 신청'}</p>
+          <h2 id="apply-title" class="text-2xl font-medium tracking-[-0.03em] mt-2">${item.title}</h2>
+          <p class="text-ink-muted mt-1 tnum">${a.title} ${a.name} · ${won(item.price)}${isExp ? ' / 1인' : ''}</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm !px-2.5" data-close aria-label="닫기">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <button type="button" class="btn btn-outline btn-sm !p-2.5" data-close aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <form class="px-6 py-6 space-y-5" novalidate>
@@ -211,16 +220,16 @@ function openApplyModal(type, itemId) {
           <div><label class="field-label" for="ap-date">희망 날짜<span class="req">*</span></label><input id="ap-date" name="preferred_date" type="date" class="input" required></div>
           <div><label class="field-label" for="ap-people">인원<span class="req">*</span></label><input id="ap-people" name="people" type="number" min="1" max="${item.capacity}" value="1" class="input" required></div>
         </div>
-        <p class="text-xs text-ink-faint -mt-2">${item.schedule} 진행 · 최대 ${item.capacity}명</p>` : `
+        <p class="text-sm text-ink-faint -mt-2">${item.schedule} 진행 · 최대 ${item.capacity}명</p>` : `
         <div><label class="field-label" for="ap-qty">수량<span class="req">*</span></label><input id="ap-qty" name="quantity" type="number" min="1" value="1" class="input" required></div>
-        <p class="text-xs text-ink-faint -mt-2">${item.leadTime}</p>`}
+        <p class="text-sm text-ink-faint -mt-2">${item.leadTime}</p>`}
         <div><label class="field-label" for="ap-msg">${isExp ? '요청 사항' : '요청 사항 (크기, 각인, 배송 희망일 등)'}</label><textarea id="ap-msg" name="message" class="input" placeholder="자유롭게 적어주세요"></textarea></div>
-        <label class="flex items-start gap-2.5 text-sm text-ink-soft cursor-pointer">
-          <input type="checkbox" name="agree" class="mt-0.5 accent-[#B8432B]" required>
+        <label class="flex items-start gap-2.5 text-sm text-ink-muted cursor-pointer">
+          <input type="checkbox" name="agree" class="mt-0.5 accent-[#E1582B]" required>
           <span>개인정보 수집·이용(이름, 연락처, 이메일 — 신청 처리 목적, 처리 완료 후 1년 보관)에 동의합니다. <span class="text-juhong">*</span></span>
         </label>
-        <div class="rounded-xl bg-paper/70 px-4 py-3 text-sm text-ink-soft leading-relaxed">
-          신청서를 확인한 뒤 이음 매니저가 장인님과 일정을 조율해 <b>24시간 안에</b> 연락드립니다. 결제는 확정 후 안내해 드려요.
+        <div class="panel px-4 py-3.5 text-sm text-ink-muted leading-relaxed">
+          신청서를 확인한 뒤 이음 매니저가 장인님과 일정을 조율해 <b class="text-ink font-medium">24시간 안에</b> 연락드립니다. 결제는 확정 후 안내해 드려요.
         </div>
         <button type="submit" class="btn btn-primary w-full !py-4">${isExp ? '체험 신청하기' : '주문 신청하기'}</button>
       </form>
@@ -267,15 +276,18 @@ function openApplyModal(type, itemId) {
 function successBlock(title, body, extra = '') {
   if (PREVIEW_MODE) {
     title = '미리보기 사이트예요';
-    body = '작성해 주셔서 고마워요. 지금은 정식 오픈 전이라 <b class="text-ink">신청 내용이 실제로 접수되지 않았어요.</b><br>바로 문의하고 싶으시면 hello@ieum.example 로 연락해 주세요.';
+    body = '작성해 주셔서 고마워요. 지금은 정식 오픈 전이라 <b class="text-ink font-medium">신청 내용이 실제로 접수되지 않았어요.</b><br>바로 문의하고 싶으시면 hello@ieum.example 로 연락해 주세요.';
   }
   return `
   <div class="px-6 py-12 text-center">
-    <span class="seal mx-auto">${PREVIEW_MODE ? '미리<br>보기' : '접수<br>완료'}</span>
-    <h3 class="font-display text-2xl font-bold mt-6">${title}</h3>
-    <p class="mt-3 text-ink-soft leading-relaxed">${body}</p>
+    <div class="term text-left max-w-xs mx-auto !py-4">
+      <p>${PREVIEW_MODE ? '/미리보기' : '/접수'}</p>
+      <p class="${PREVIEW_MODE ? 'warn' : 'ok'}">${PREVIEW_MODE ? '‖ 저장되지 않음 · 정식 오픈 전' : '✓ 신청서 접수 완료'}</p>
+    </div>
+    <h3 class="text-2xl font-medium tracking-[-0.03em] mt-7">${title}</h3>
+    <p class="mt-3 text-ink-muted leading-relaxed">${body}</p>
     ${extra}
-    <button type="button" class="btn btn-ink mt-8" data-done>확인</button>
+    <button type="button" class="btn btn-dark mt-8" data-done>확인</button>
   </div>`;
 }
 

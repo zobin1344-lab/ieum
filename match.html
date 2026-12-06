@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>매칭 상담 — 이음</title>
   <meta name="description" content="관심 분야, 지역, 시간, 목적을 알려 주시면 나에게 맞는 장인과 체험, 전수 과정을 추천해 드립니다.">
-  <link rel="icon" href="assets/logo-mark.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="assets/tw-config.js"></script>
@@ -15,7 +13,7 @@
   <style>
     .bubble-in { animation: bubble .35s ease both; }
     @keyframes bubble { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    .typing span { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: #8A8578; animation: dot 1s infinite ease-in-out; }
+    .typing span { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: #9C978F; animation: dot 1s infinite ease-in-out; }
     .typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
     @keyframes dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
     @media (prefers-reduced-motion: reduce) { .bubble-in, .typing span { animation: none; } }
@@ -24,26 +22,28 @@
 <body>
   <div id="site-header" data-active=""></div>
 
-  <main class="mx-auto max-w-3xl px-5 md:px-8 pt-10 md:pt-16">
-    <header class="text-center reveal">
-      <p class="text-sm font-semibold text-juhong">매칭 상담</p>
-      <h1 class="font-display text-3xl md:text-5xl font-black mt-3 leading-tight">나에게 맞는 장인 찾기</h1>
-      <p class="mt-4 text-ink-soft text-lg">질문 4개면 충분해요. 답에 맞춰 장인과 체험, 전수 과정을 추천해 드려요.</p>
+  <main class="mx-auto max-w-site px-5 md:px-8 pt-16 md:pt-24 pb-24">
+    <header class="max-w-3xl">
+      <p class="eyebrow reveal">Matching</p>
+      <h1 class="display text-4xl md:text-[3.6rem] mt-7 reveal">나에게 맞는 장인 찾기.</h1>
+      <p class="mt-7 text-lg md:text-xl text-ink-soft leading-relaxed reveal">질문 4개면 충분해요. 답에 맞춰 장인과 체험, 전수 과정을 추천해 드려요.</p>
     </header>
 
-    <section class="mt-10 card !bg-[#FBF8F2] overflow-visible" aria-label="상담 대화">
-      <div class="flex items-center justify-between px-5 md:px-7 py-4 border-b border-ink/10">
-        <div class="flex items-center gap-3">
-          <img src="assets/logo-mark.png" alt="" class="logo-mark w-9 h-9 object-contain">
-          <div><p class="font-semibold leading-tight">이음 매칭 상담</p><p class="text-xs text-ink-faint">질문 <span id="q-num">1</span> / 4</p></div>
+    <section class="mt-14 texture tx-paper rounded-[4px] px-3 py-10 md:px-8 md:py-20" style="--tone:#DDD3C0" aria-label="상담 대화">
+      <div class="mx-auto max-w-[760px] bg-sand rounded-[4px] shadow-[0_30px_70px_-35px_rgba(60,40,20,.55)]">
+        <div class="flex items-center justify-between px-5 md:px-7 py-4 border-b border-line">
+          <div class="flex items-center gap-3">
+            <span class="brand-logo !w-9" aria-hidden="true"></span>
+            <div><p class="font-medium leading-tight">이음 매칭 상담</p><p class="label mt-1 tnum">질문 <span id="q-num">1</span> / 4</p></div>
+          </div>
+          <button id="restart" class="btn btn-outline btn-sm" type="button">처음부터</button>
         </div>
-        <button id="restart" class="btn btn-ghost btn-sm" type="button">처음부터</button>
+        <div id="chat" class="px-4 md:px-7 py-7 space-y-4 min-h-[420px]" aria-live="polite"></div>
+        <div id="answers" class="px-4 md:px-7 pb-7"></div>
       </div>
-      <div id="chat" class="px-4 md:px-7 py-6 space-y-4 min-h-[420px]" aria-live="polite"></div>
-      <div id="answers" class="px-4 md:px-7 pb-7"></div>
     </section>
 
-    <section id="results" class="mt-14 hidden" aria-labelledby="results-title"></section>
+    <section id="results" class="mt-20 hidden scroll-mt-28" aria-labelledby="results-title"></section>
   </main>
 
   <div id="site-footer"></div>
@@ -88,15 +88,15 @@
     function botBubble(html) {
       chat.insertAdjacentHTML('beforeend', `
         <div class="flex gap-3 items-end bubble-in">
-          <span class="w-8 h-8 rounded-full bg-paper grid place-items-center flex-none"><img src="assets/logo-mark.png" alt="" class="logo-mark w-6 h-6 object-contain"></span>
-          <div class="max-w-[85%] rounded-2xl rounded-bl-md bg-hanji px-4 py-3 shadow-soft leading-relaxed">${html}</div>
+          <span class="w-8 h-8 rounded-full bg-white grid place-items-center flex-none shadow-[inset_0_0_0_1px_#DDD9D1]"><span class="brand-logo !w-5"></span></span>
+          <div class="max-w-[85%] rounded-[4px] bg-white px-4 py-3 leading-relaxed shadow-[inset_0_0_0_1px_#E6E2DA]">${html}</div>
         </div>`);
     }
     function userBubble(text) {
-      chat.insertAdjacentHTML('beforeend', `<div class="flex justify-end bubble-in"><div class="max-w-[85%] rounded-2xl rounded-br-md bg-ink text-hanji px-4 py-3 leading-relaxed">${text}</div></div>`);
+      chat.insertAdjacentHTML('beforeend', `<div class="flex justify-end bubble-in"><div class="max-w-[85%] rounded-[4px] bg-night text-white px-4 py-3 leading-relaxed">${text}</div></div>`);
     }
     async function typing() {
-      chat.insertAdjacentHTML('beforeend', '<div id="typing" class="flex gap-3 items-end"><span class="w-8 h-8"></span><div class="typing rounded-2xl bg-hanji px-4 py-3.5 shadow-soft flex gap-1"><span></span><span></span><span></span></div></div>');
+      chat.insertAdjacentHTML('beforeend', '<div id="typing" class="flex gap-3 items-end"><span class="w-8 h-8"></span><div class="typing rounded-[4px] bg-white px-4 py-3.5 flex gap-1 shadow-[inset_0_0_0_1px_#E6E2DA]"><span></span><span></span><span></span></div></div>');
       await wait(550);
       document.getElementById('typing')?.remove();
     }
@@ -112,9 +112,9 @@
       botBubble(q.text);
       answersEl.innerHTML = `
         <div class="flex flex-wrap gap-2 justify-end bubble-in" role="group" aria-label="답변 선택">
-          ${q.options.map(([k, label]) => `<button type="button" class="chip !py-2.5 !px-4 !text-[15px]" data-k="${k}" aria-pressed="false">${label}</button>`).join('')}
+          ${q.options.map(([k, label]) => `<button type="button" class="pill pill-sm !bg-white/60 aria-pressed:!bg-white" data-k="${k}" aria-pressed="false">${label}</button>`).join('')}
         </div>
-        ${q.multi ? '<div class="mt-3 flex justify-end"><button type="button" id="multi-done" class="btn btn-primary btn-sm" disabled>선택 완료</button></div>' : ''}`;
+        ${q.multi ? '<div class="mt-4 flex justify-end"><button type="button" id="multi-done" class="btn btn-primary btn-sm" disabled>선택 완료</button></div>' : ''}`;
       answersEl.querySelector('button')?.focus({ preventScroll: true });
       chat.lastElementChild.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
 
@@ -181,7 +181,7 @@
 
       if (g === 'buy') {
         const range = { low: [0, 200000], mid: [200000, 1000000], high: [0, Infinity] }[answers.budget];
-        let works = WORKS.filter((w) => w.price >= range[0] && w.price <= range[1])
+        const works = WORKS.filter((w) => w.price >= range[0] && w.price <= range[1])
           .sort((x, y) => byId[y.artisanId].s - byId[x.artisanId].s);
         return { kind: 'works', items: works.slice(0, 3), ranked };
       }
@@ -191,7 +191,7 @@
       const pref = g === 'hobby' ? 'course' : 'oneday';
       const exps = EXPERIENCES.map((e) => {
         const r = byId[e.artisanId];
-        let s = r.s + (e.kind === pref ? 3 : 0) + (fitsTime(e) ? 1 : -3);
+        const s = r.s + (e.kind === pref ? 3 : 0) + (fitsTime(e) ? 1 : -3);
         const reasons = [...r.reasons];
         if (e.kind === pref) reasons.push(pref === 'course' ? '꾸준히 배우는 과정' : '처음도 부담 없는 원데이');
         if (answers.time === 'weekend' && fitsTime(e)) reasons.push('주말 진행');
@@ -200,7 +200,7 @@
       return { kind: 'experiences', items: exps.slice(0, 3), ranked };
     }
 
-    const reasonChips = (rs) => rs.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${rs.map((r) => `<span class="rounded-full bg-juhong-light text-juhong-dark px-2.5 py-1 text-xs font-semibold">${r}</span>`).join('')}</div>` : '';
+    const reasonChips = (rs) => rs.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${rs.map((r) => `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-ink-soft shadow-[inset_0_0_0_1px_#DDD9D1]"><span class="dot dot-ok !w-1.5 !h-1.5"></span>${r}</span>`).join('')}</div>` : '';
 
     async function finish() {
       document.getElementById('q-num').textContent = activeQuestions().length;
@@ -213,54 +213,51 @@
       let body = '';
 
       if (rec.kind === 'works') {
-        body = rec.items.length
-          ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${rec.items.map(workCard).join('')}</div>`
-          : '';
+        body = rec.items.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${rec.items.map(workCard).join('')}</div>` : '';
       } else if (rec.kind === 'experiences') {
         body = `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${rec.items.map(({ e, reasons }) =>
-          experienceCard(e).replace('<h3', `${reasonChips(reasons).replace('mt-3', 'mb-2 order-first')}<h3`)).join('')}</div>`;
+          experienceCard(e).replace('<h3', `${reasonChips(reasons).replace('mt-3', 'mb-3 order-first')}<h3`)).join('')}</div>`;
         if (answers.goal === 'hobby') {
           const top = rec.ranked.find((r) => r.a.apprentice.open && /주말|주 2회/.test(r.a.apprentice.period));
-          if (top) body += `<p class="mt-6 rounded-2xl bg-jjok-light text-jjok-dark px-5 py-4 text-[15px]">정규 과정을 마친 뒤에는 <a class="font-semibold underline underline-offset-4" href="artisan.html?id=${top.a.id}">${top.a.title} ${top.a.name}</a>의 병행 가능한 전수 과정(${top.a.apprentice.period})에도 지원할 수 있어요.</p>`;
+          if (top) body += `<p class="mt-6 panel px-5 py-4 text-[15px] text-ink-soft">정규 과정을 마친 뒤에는 <a class="link-arrow" href="artisan.html?id=${top.a.id}">${top.a.title} ${top.a.name}</a>의 병행 가능한 전수 과정(${top.a.apprentice.period})에도 지원할 수 있어요.</p>`;
         }
       } else {
-        body = rec.items.length ? `<div class="space-y-4">${rec.items.map(({ a, reasons }, i) => `
-          <article class="card flex flex-col sm:flex-row gap-5 p-5 reveal">
-            <img src="${a.image}" alt="${a.title} ${a.name}" class="w-full sm:w-36 aspect-[4/3] sm:aspect-square rounded-2xl object-cover flex-none">
+        body = rec.items.length ? `<div class="space-y-3">${rec.items.map(({ a, reasons }, i) => `
+          <article class="card flex flex-col sm:flex-row gap-6 p-5 md:p-6 reveal">
+            <span class="texture tx-${a.field} w-full sm:w-36 aspect-[4/3] sm:aspect-square rounded-[3px] flex-none" style="--tone:${FIELDS[a.field].tone}"></span>
             <div class="flex-1 min-w-0">
-              <p class="text-sm text-ink-faint">${i === 0 ? '<b class="text-juhong">가장 잘 맞아요</b> · ' : ''}${a.city} · 경력 ${a.years}년</p>
-              <h3 class="font-display text-2xl font-bold mt-1">${a.title} ${a.name}</h3>
-              <p class="text-ink-soft mt-1">${a.apprentice.period} · ${a.apprentice.requirement}</p>
+              <p class="label">${i === 0 ? '<span class="!text-juhong">가장 잘 맞아요</span> · ' : ''}${a.city} · 경력 ${a.years}년</p>
+              <h3 class="text-2xl font-medium tracking-[-0.03em] mt-2">${a.title} ${a.name}</h3>
+              <p class="text-ink-muted mt-1">${a.apprentice.period} · ${a.apprentice.requirement}</p>
               ${reasonChips(reasons)}
             </div>
             <div class="flex sm:flex-col gap-2 sm:justify-center flex-none">
-              <a href="apprentice.html?artisan=${a.id}&purpose=successor" class="btn btn-jjok btn-sm flex-1">전수 지원하기</a>
-              <a href="artisan.html?id=${a.id}" class="btn btn-ghost btn-sm flex-1">장인 보기</a>
+              <a href="apprentice.html?artisan=${a.id}&purpose=successor" class="btn btn-dark btn-sm flex-1">전수 지원하기</a>
+              <a href="artisan.html?id=${a.id}" class="btn btn-outline btn-sm flex-1">장인 보기</a>
             </div>
           </article>`).join('')}</div>` : '';
       }
 
       if (!body) {
-        body = `<div class="rounded-3xl bg-white/50 p-10 text-center">
-          <p class="font-display text-2xl font-bold">딱 맞는 곳을 아직 찾지 못했어요</p>
-          <p class="mt-2 text-ink-soft">매니저가 직접 찾아 드릴게요. 아래 버튼으로 남겨 주세요.</p>
-          <a href="apprentice.html?artisan=undecided" class="btn btn-primary mt-6">매니저에게 추천 요청하기</a></div>`;
+        body = `<div class="panel p-10 text-center">
+          <p class="text-2xl font-medium">딱 맞는 곳을 아직 찾지 못했어요.</p>
+          <p class="mt-2 text-ink-muted">매니저가 직접 찾아 드릴게요. 아래 버튼으로 남겨 주세요.</p>
+          <a href="apprentice.html?artisan=undecided" class="btn btn-primary mt-7">매니저에게 추천 요청하기</a></div>`;
       }
 
       const summary = activeQuestions().map((q) => {
-        const v = answers[q.key];
-        const vals = [].concat(v);
+        const vals = [].concat(answers[q.key]);
         return q.options.filter(([k]) => vals.includes(k)).map(([, l]) => l).join(', ');
       });
 
       res.innerHTML = `
         <div class="reveal">
-          <p class="text-sm font-semibold text-juhong">추천 결과</p>
-          <h2 id="results-title" class="font-display text-3xl md:text-4xl font-bold mt-2">${{ works: '이런 작품은 어떠세요', experiences: '이 공방부터 시작해 보세요', apprentice: '전수생을 기다리는 장인' }[rec.kind]}</h2>
-          <ul class="mt-4 flex flex-wrap gap-2 text-sm">${summary.map((s) => `<li class="rounded-full bg-paper px-3 py-1.5">${s}</li>`).join('')}</ul>
+          <p class="eyebrow">Recommendation</p>
+          <h2 id="results-title" class="display text-3xl md:text-[2.6rem] mt-6">${{ works: '이런 작품은 어떠세요.', experiences: '이 공방부터 시작해 보세요.', apprentice: '전수생을 기다리는 장인.' }[rec.kind]}</h2>
+          <ul class="mt-5 flex flex-wrap gap-2 text-sm">${summary.map((s) => `<li class="rounded-full px-3 py-1.5 text-ink-muted shadow-[inset_0_0_0_1px_#DDD9D1]">${s}</li>`).join('')}</ul>
         </div>
-        <div class="mt-8">${body}</div>
-        <p class="mt-10 text-center text-ink-soft">원하는 결과가 아닌가요? <button type="button" class="link-arrow text-ink ml-1" onclick="restart()">답 바꿔서 다시 찾기 <span>↺</span></button></p>`;
+        <div class="mt-10">${body}</div>
+        <p class="mt-12 pt-8 dash-top text-ink-muted">원하는 결과가 아닌가요? <button type="button" class="link-arrow ml-1" onclick="restart()">답 바꿔서 다시 찾기 <span>↺</span></button></p>`;
       res.classList.remove('hidden');
       initReveal();
       await wait(300);

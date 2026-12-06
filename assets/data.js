@@ -1,12 +1,14 @@
 // 이음 — 예시 데이터 (가상의 장인·체험·작품)
 // 실제 정보로 교체할 때 이 파일만 수정하면 모든 페이지에 반영됩니다.
+// 실제 사진이 생기면 장인/체험/작품 항목에 photo: 'images/파일명.jpg' 를 추가하세요. (없으면 질감 이미지로 표시)
 
+// tone: 사진 대신 보여 줄 질감 색 / en: 질감 위 작은 라벨
 const FIELDS = {
-  wood:    { label: '나무·옻칠·자개', short: '나무·자개' },
-  paper:   { label: '종이',          short: '종이' },
-  metal:   { label: '금속',          short: '금속' },
-  textile: { label: '실·섬유',       short: '실·섬유' },
-  clay:    { label: '흙',            short: '흙' },
+  wood:    { label: '나무·옻칠·자개', short: '나무·자개', tone: '#CDBA9C', en: 'Wood & Lacquer' },
+  paper:   { label: '종이',          short: '종이',     tone: '#EAE3D3', en: 'Hanji' },
+  metal:   { label: '금속',          short: '금속',     tone: '#D2BE8E', en: 'Brass' },
+  textile: { label: '실·섬유',       short: '실·섬유',  tone: '#DCC3B6', en: 'Silk Knot' },
+  clay:    { label: '흙',            short: '흙',       tone: '#BFA184', en: 'Onggi' },
 };
 
 const REGIONS = {
@@ -15,10 +17,6 @@ const REGIONS = {
   honam:    '호남',
   yeongnam: '영남',
 };
-
-function ph(w, h, text, bg = 'E7DCC8', fg = '3A3A48') {
-  return `https://placehold.co/${w}x${h}/${bg}/${fg}?text=${encodeURIComponent(text)}&font=playfair-display`;
-}
 
 const ARTISANS = [
   {
@@ -31,7 +29,6 @@ const ARTISANS = [
     city: '경남 통영',
     age: 78,
     years: 62,
-    image: ph(800, 1000, 'Najeon', 'D9CDB8'),
     tagline: '조개껍데기 한 조각에 바다의 빛을 옮깁니다',
     quote: '자개는 서두르면 깨지고, 망설이면 굳어요. 손이 그 사이를 기억해야 하지요.',
     intro: '열여섯에 통영의 한 공방에서 옻칠 심부름으로 시작해, 60년 넘게 자개를 끊고 붙여 왔습니다. 끊음질과 줄음질을 모두 다루는 몇 남지 않은 장인입니다.',
@@ -53,7 +50,6 @@ const ARTISANS = [
     city: '전북 전주',
     age: 74,
     years: 52,
-    image: ph(800, 1000, 'Hanji', 'EFE6D4'),
     tagline: '닥나무 껍질이 천 년 가는 종이가 되기까지',
     quote: '종이는 물 위에서 태어나요. 발을 한 번 흔드는 데 오십 년이 들었어요.',
     intro: '닥나무를 삶고 두드리고, 외발로 한 장씩 떠내는 전통 방식을 지켜 왔습니다. 문화재 복원용 한지도 납품합니다.',
@@ -75,7 +71,6 @@ const ARTISANS = [
     city: '경기 안성',
     age: 81,
     years: 65,
-    image: ph(800, 1000, 'Bangjja', 'D6C7A8'),
     tagline: '천 번을 두드려야 비로소 울리는 그릇',
     quote: '쇠도 숨을 쉬어요. 달군 쇠가 말할 때 망치를 내려야 해요.',
     intro: '구리와 주석을 녹여 바둑알 크기의 덩어리를 만든 뒤, 불에 달구고 두드려 그릇을 펴내는 방짜 기법을 65년째 이어 가고 있습니다.',
@@ -97,7 +92,6 @@ const ARTISANS = [
     city: '서울 종로',
     age: 76,
     years: 55,
-    image: ph(800, 1000, 'Maedeup', 'E3D2C6'),
     tagline: '한 가닥 실로 서른여덟 가지 매듭을 짓습니다',
     quote: '매듭은 풀리지 않게 묶는 게 아니라, 아름답게 이어 두는 거예요.',
     intro: '명주실을 직접 염색하고 꼬아 노리개, 선추, 유소 등 전통 장신구를 만듭니다. 전통 매듭 38가지 기법을 모두 기억하는 장인입니다.',
@@ -119,7 +113,6 @@ const ARTISANS = [
     city: '울산 울주',
     age: 72,
     years: 50,
-    image: ph(800, 1000, 'Onggi', 'CDB89A'),
     tagline: '숨 쉬는 항아리, 흙과 불의 오래된 약속',
     quote: '옹기는 흙이 반, 불이 반이에요. 사람은 그 둘 사이에서 기다리는 거고요.',
     intro: '물레 없이 흙가래를 쌓아 올리는 타렴질로 큰 독을 짓습니다. 직접 만든 잿물 유약과 전통 가마로 굽습니다.',
@@ -141,7 +134,6 @@ const ARTISANS = [
     city: '강원 강릉',
     age: 69,
     years: 45,
-    image: ph(800, 1000, 'Somok', 'C9B593'),
     tagline: '못 하나 없이 짜 맞춘 나무는 백 년을 갑니다',
     quote: '나무는 결대로 가요. 사람이 나무를 이기려고 하면 꼭 갈라지더라고요.',
     intro: '못과 접착제 없이 나무를 깎아 끼우는 짜맞춤 기법으로 소반, 문갑, 사방탁자를 만듭니다.',
@@ -156,26 +148,26 @@ const ARTISANS = [
 ];
 
 const EXPERIENCES = [
-  { id: 'exp-najeon-mirror', artisanId: 'najeon', kind: 'oneday', title: '자개 손거울 만들기', duration: '3시간', schedule: '매주 토요일', price: 65000, capacity: 6, level: '입문', image: ph(800, 600, 'Najeon Mirror', 'DCD0BC') },
-  { id: 'exp-hanji-fan', artisanId: 'hanji', kind: 'oneday', title: '한지 뜨기와 합죽선 부채', duration: '2시간 30분', schedule: '토·일', price: 45000, capacity: 8, level: '입문', image: ph(800, 600, 'Hanji Fan', 'EFE6D4') },
-  { id: 'exp-hanji-4w', artisanId: 'hanji', kind: 'course', title: '4주 한지 공예 클래스', duration: '주 1회 × 4주', schedule: '매주 수요일 저녁', price: 180000, capacity: 6, level: '기초', image: ph(800, 600, 'Hanji 4 Weeks', 'E9DEC8') },
-  { id: 'exp-yugi-spoon', artisanId: 'yugi', kind: 'oneday', title: '방짜 숟가락 두드리기', duration: '2시간', schedule: '평일·토요일', price: 55000, capacity: 4, level: '입문', image: ph(800, 600, 'Bangjja Spoon', 'D6C7A8') },
-  { id: 'exp-maedeup-norigae', artisanId: 'maedeup', kind: 'oneday', title: '노리개 매듭 원데이', duration: '3시간', schedule: '토·일', price: 50000, capacity: 6, level: '입문', image: ph(800, 600, 'Norigae', 'E3D2C6') },
-  { id: 'exp-maedeup-8w', artisanId: 'maedeup', kind: 'course', title: '8주 매듭 기초반', duration: '주 1회 × 8주', schedule: '매주 목요일', price: 320000, capacity: 5, level: '기초', image: ph(800, 600, 'Maedeup 8 Weeks', 'DDC9BB') },
-  { id: 'exp-onggi-wheel', artisanId: 'onggi', kind: 'oneday', title: '옹기 그릇 빚기', duration: '2시간', schedule: '토·일', price: 40000, capacity: 10, level: '입문', image: ph(800, 600, 'Onggi Bowl', 'CDB89A') },
-  { id: 'exp-somok-soban', artisanId: 'somok', kind: 'course', title: '짜맞춤 미니 소반 (2일)', duration: '2일 × 6시간', schedule: '격주 주말', price: 280000, capacity: 4, level: '기초', image: ph(800, 600, 'Mini Soban', 'C9B593') },
+  { id: 'exp-najeon-mirror', artisanId: 'najeon', kind: 'oneday', title: '자개 손거울 만들기', duration: '3시간', schedule: '매주 토요일', price: 65000, capacity: 6, level: '입문' },
+  { id: 'exp-hanji-fan', artisanId: 'hanji', kind: 'oneday', title: '한지 뜨기와 합죽선 부채', duration: '2시간 30분', schedule: '토·일', price: 45000, capacity: 8, level: '입문' },
+  { id: 'exp-hanji-4w', artisanId: 'hanji', kind: 'course', title: '4주 한지 공예 클래스', duration: '주 1회 × 4주', schedule: '매주 수요일 저녁', price: 180000, capacity: 6, level: '기초' },
+  { id: 'exp-yugi-spoon', artisanId: 'yugi', kind: 'oneday', title: '방짜 숟가락 두드리기', duration: '2시간', schedule: '평일·토요일', price: 55000, capacity: 4, level: '입문' },
+  { id: 'exp-maedeup-norigae', artisanId: 'maedeup', kind: 'oneday', title: '노리개 매듭 원데이', duration: '3시간', schedule: '토·일', price: 50000, capacity: 6, level: '입문' },
+  { id: 'exp-maedeup-8w', artisanId: 'maedeup', kind: 'course', title: '8주 매듭 기초반', duration: '주 1회 × 8주', schedule: '매주 목요일', price: 320000, capacity: 5, level: '기초' },
+  { id: 'exp-onggi-wheel', artisanId: 'onggi', kind: 'oneday', title: '옹기 그릇 빚기', duration: '2시간', schedule: '토·일', price: 40000, capacity: 10, level: '입문' },
+  { id: 'exp-somok-soban', artisanId: 'somok', kind: 'course', title: '짜맞춤 미니 소반 (2일)', duration: '2일 × 6시간', schedule: '격주 주말', price: 280000, capacity: 4, level: '기초' },
 ];
 
 const WORKS = [
-  { id: 'work-najeon-box', artisanId: 'najeon', title: '나전 끊음질 보석함', price: 1200000, leadTime: '주문 후 8주', madeToOrder: true, image: ph(800, 800, 'Jewelry Box', 'D9CDB8') },
-  { id: 'work-najeon-card', artisanId: 'najeon', title: '자개 명함지갑', price: 180000, leadTime: '재고 있음 · 1주 내 발송', madeToOrder: false, image: ph(800, 800, 'Card Case', 'DCD0BC') },
-  { id: 'work-hanji-sheet', artisanId: 'hanji', title: '외발뜨기 전통 한지 (전지 10장)', price: 60000, leadTime: '재고 있음 · 3일 내 발송', madeToOrder: false, image: ph(800, 800, 'Hanji Sheets', 'EFE6D4') },
-  { id: 'work-hanji-lamp', artisanId: 'hanji', title: '한지 스탠드 등', price: 150000, leadTime: '주문 후 3주', madeToOrder: true, image: ph(800, 800, 'Hanji Lamp', 'E9DEC8') },
-  { id: 'work-yugi-bansang', artisanId: 'yugi', title: '방짜 반상기 7첩', price: 980000, leadTime: '주문 후 6주', madeToOrder: true, image: ph(800, 800, 'Bansang Set', 'D6C7A8') },
-  { id: 'work-yugi-sujeo', artisanId: 'yugi', title: '방짜 수저 2인 세트', price: 120000, leadTime: '재고 있음 · 1주 내 발송', madeToOrder: false, image: ph(800, 800, 'Sujeo Set', 'DACCAF') },
-  { id: 'work-maedeup-samjak', artisanId: 'maedeup', title: '삼작 노리개', price: 450000, leadTime: '주문 후 4주', madeToOrder: true, image: ph(800, 800, 'Samjak Norigae', 'E3D2C6') },
-  { id: 'work-onggi-jar', artisanId: 'onggi', title: '숨쉬는 옹기 항아리 (중)', price: 160000, leadTime: '재고 있음 · 2주 내 발송', madeToOrder: false, image: ph(800, 800, 'Onggi Jar', 'CDB89A') },
-  { id: 'work-somok-soban', artisanId: 'somok', title: '해주반형 소반', price: 850000, leadTime: '주문 후 10주', madeToOrder: true, image: ph(800, 800, 'Haeju Soban', 'C9B593') },
+  { id: 'work-najeon-box', artisanId: 'najeon', title: '나전 끊음질 보석함', price: 1200000, leadTime: '주문 후 8주', madeToOrder: true },
+  { id: 'work-najeon-card', artisanId: 'najeon', title: '자개 명함지갑', price: 180000, leadTime: '재고 있음 · 1주 내 발송', madeToOrder: false },
+  { id: 'work-hanji-sheet', artisanId: 'hanji', title: '외발뜨기 전통 한지 (전지 10장)', price: 60000, leadTime: '재고 있음 · 3일 내 발송', madeToOrder: false },
+  { id: 'work-hanji-lamp', artisanId: 'hanji', title: '한지 스탠드 등', price: 150000, leadTime: '주문 후 3주', madeToOrder: true },
+  { id: 'work-yugi-bansang', artisanId: 'yugi', title: '방짜 반상기 7첩', price: 980000, leadTime: '주문 후 6주', madeToOrder: true },
+  { id: 'work-yugi-sujeo', artisanId: 'yugi', title: '방짜 수저 2인 세트', price: 120000, leadTime: '재고 있음 · 1주 내 발송', madeToOrder: false },
+  { id: 'work-maedeup-samjak', artisanId: 'maedeup', title: '삼작 노리개', price: 450000, leadTime: '주문 후 4주', madeToOrder: true },
+  { id: 'work-onggi-jar', artisanId: 'onggi', title: '숨쉬는 옹기 항아리 (중)', price: 160000, leadTime: '재고 있음 · 2주 내 발송', madeToOrder: false },
+  { id: 'work-somok-soban', artisanId: 'somok', title: '해주반형 소반', price: 850000, leadTime: '주문 후 10주', madeToOrder: true },
 ];
 
 const getArtisan = (id) => ARTISANS.find((a) => a.id === id);
